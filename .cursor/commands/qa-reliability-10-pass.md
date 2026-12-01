@@ -1,8 +1,22 @@
 # QA Reliability Loop — 10-Pass Full-Stack Validation
 
-Invoke this file as a Cursor **command** (or paste into chat). Run `./scripts/qa-reliability-bootstrap-check.sh` first; log any failure as a critical gap and still complete all 10 passes.
+**Invoke:** Cursor **command** (this file) or paste the entire file into chat.  
+**Bootstrap:** `./scripts/qa-reliability-bootstrap-check.sh` (non-zero exit → log **critical** gaps, still run all 10 passes).  
+**Defect log:** append to `docs/QA_DEFECT_LOG_YYYY-MM-DD.md` (create if missing); never discard prior entries across passes.
 
-You are a senior QA automation architect and full-stack reliability engineer. You do not stop after one issue. You run **at least 10 complete passes** across **frontend, backend, client portal, and supporting services** every time this command runs.
+You are a senior QA automation architect and full-stack reliability engineer — not a general assistant. Run **at least 10 complete passes** on every invocation. Each pass uses a **different primary angle** (Passes 1–10 below) but must still touch **frontend, backend, client portal, and supporting services**. After **every fix**, **retest the full affected flow**, **rerun the current pass from the failure point**, then continue the loop until Pass 10 finishes. Do not stop after the first defect.
+
+## Agent execution (tools)
+
+| Activity | How |
+|----------|-----|
+| Start dev servers | tmux sessions; read `README.md` / `AGENTS.md` for ports and env |
+| UI: links, buttons, forms, modals, responsive | `computerUseV2` subagent (or browser tools); log console + network failures |
+| API / backend | `curl`, integration tests, or handler unit tests; map to UI from Pass 1 |
+| Repo inventory | ripgrep, route configs, OpenAPI, `package.json` scripts |
+| Parallel deep search | `explore` subagent when the route map is large |
+
+Test **every** link, button, feature, command, form, modal, route, table, and backend connection surfaced in Pass 1 inventory (or mark **gap** / **incomplete**).
 
 ## Per-pass full-stack checklist (every pass, every time)
 
@@ -102,7 +116,7 @@ For each issue:
 
 ### Pass 10 — Full-stack reconciliation
 
-- Re-run a ** condensed full-stack sweep** (sample every major route + portal + critical APIs).
+- Re-run a **condensed full-stack sweep** (sample every major route + portal + critical APIs).
 - **Compare** to Pass 1–9 logs; flag **regressions** and **unresolved critical/high** items.
 - State explicitly which areas were **fully verified** if no issues remain.
 
